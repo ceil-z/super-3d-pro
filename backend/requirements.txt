@@ -1,5 +1,5 @@
 fastapi
-uvicorn
+uvicorn[standard]
 requests
 pillow
 rembg[cpu]
@@ -15,3 +15,5 @@ huggingface_hub
 numpy
 omegaconf
 jaxtyping
+python-dotenv
+moderngl

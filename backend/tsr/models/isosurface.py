@@ -3,7 +3,15 @@ from typing import Callable, Optional, Tuple
 import numpy as np
 import torch
 import torch.nn as nn
-from torchmcubes import marching_cubes
+# 优先尝试导入 CUDA 版本的 torchmcubes，如果不可用则使用 CPU 回退版本
+try:
+    from torchmcubes import marching_cubes
+except (ImportError, ModuleNotFoundError):
+    import sys
+    import os
+    # 添加项目根目录到路径，导入 CPU 回退版本
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__)))))
+    from torchmcubes import marching_cubes
 
 
 class IsosurfaceHelper(nn.Module):
@@ -50,3 +58,4 @@ class MarchingCubeHelper(IsosurfaceHelper):
         v_pos = v_pos[..., [2, 1, 0]]
         v_pos = v_pos / (self.resolution - 1.0)
         return v_pos.to(level.device), t_pos_idx.to(level.device)
+
