@@ -1,0 +1,25 @@
+﻿version: "3.8"
+
+services:
+  super3d:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: super-3d-pro
+    ports:
+      - "8888:8888"
+    environment:
+      - AGNES_API_KEY=${AGNES_API_KEY:-}
+    volumes:
+      - ./backend/outputs:/app/backend/outputs
+      - ./backend/evolution_data.db:/app/backend/evolution_data.db
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    restart: unless-stopped
+    stdin_open: true
+    tty: true

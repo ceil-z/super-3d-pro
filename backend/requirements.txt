@@ -1,0 +1,17 @@
+fastapi
+uvicorn
+requests
+pillow
+rembg[cpu]
+trimesh
+xatlas
+open3d
+python-multipart
+torch
+torchvision
+einops
+transformers==4.38.2
+huggingface_hub
+numpy
+omegaconf
+jaxtyping
