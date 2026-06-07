@@ -189,3 +189,5 @@ If this tool helps your workflow, consider supporting the project:
 - [Buy me a coffee](https://paypal.me/ceil0703)
 - Star the repo on GitHub
 - Submit issues and feature requests
+
+![Repobeats Analytics](https://repobeats.axiom.co/api/embed/d4a5fddc85ec949b9b20517c09c68209e3d87863.svg "Repobeats 分析图像")
