@@ -757,7 +757,7 @@ class AdvancedClientPipeline:
                 import torch
                 if self.tripo_local_model is None:
                     from tsr.system import TSR
-                    self.tripo_local_model = TSR.from_pretrained("stabilityai/TripoSR", config_config="config.yaml", weight_name="model.ckpt")
+                    self.tripo_local_model = TSR.from_pretrained("stabilityai/TripoSR", config_name="config.yaml", weight_name="model.ckpt")
                     self.tripo_local_model.to("cuda" if torch.cuda.is_available() else "cpu")
                 
                 log_prog(60, "Processing")
