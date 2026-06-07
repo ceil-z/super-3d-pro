@@ -21,17 +21,16 @@ import uvicorn
 from typing import Optional, List
 from dotenv import load_dotenv
 
-# 鍔犺浇 .env 鏂囦欢锛堝鏋滃瓨鍦級
+# 加载 .env 文件（如果存在）
 load_dotenv(os.path.join(os.path.dirname(__file__), '..', '.env'))
 load_dotenv(os.path.join(os.path.dirname(__file__), '.env'))
 
 # ==========================================
-# 棣冨皞 娴ｆ粏鈧懍绗撶仦鐐哄帳缂冾喖灏?(閹垫挸瀵橀崣鎴濈閸撳稄绱濈拠宄版躬濮濄倕顦╂繅顐㈠晸閿?
+# 全局配置参数 (可在前端 UI 覆盖)
 # ==========================================
-# 1. 婵夘偄鍙嗘担鐘垫畱 Agnes API 鐎靛棝鎸?(閻劍鍩涢張顏勶綖閺冨爼绮拋銈嗗⒏闂勩倖顒濇０婵嗗)
-# 浠庣幆澧冨彉閲忚鍙?API 瀵嗛挜锛屾湭璁剧疆鏃剁暀绌猴紙鐢ㄦ埛鍙湪 UI 涓墜鍔ㄨ緭鍏ワ級
+# 1. 默认的 Agnes API 密钥 (留空则在 WebUI 中手动输入)
 DEFAULT_AGNES_KEY = os.environ.get("AGNES_API_KEY", "") 
-# 2. 婵夘偄鍙嗘担鐘垫畱 PayPal 鐠х偠绁婚柧鐐复
+# 2. 作者的 PayPal 收款链接
 AUTHOR_PAYPAL_LINK = "https://paypal.me/ceil0703" 
 # ==========================================
 
@@ -71,7 +70,7 @@ HTML_TEMPLATE = """
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Super 3D Pro - 閸掓稐缍斿銉ユ綉</title>
+    <title>Super 3D Pro - 控制台</title>
     <style>
         body { margin: 0; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #0b0c10; color: #dfe6e9; }
         
@@ -164,117 +163,117 @@ HTML_TEMPLATE = """
     <div id="control-panel">
         <div style="margin-bottom: 10px;">
             <h2 class="app-title">Super 3D Pro</h2>
-            <p class="app-subtitle">濞嗏€茬瑯娴?Local WebUI 閻㈢喐鍨氬銉ユ綉 (閺€顖涘瘮閹靛綊鍣?</p>
+            <p class="app-subtitle">完全本地的 WebUI 三维生成工坊 (支持批量队列)</p>
         </div>
 
         <div class="step-card">
-            <div class="step-title"><span>1閿斿繆鍎?/span> 鐎电厧鍙嗛崚娑欏壈缁辩姵娼?/div>
+            <div class="step-title"><span>1.</span> 上传图片或输入提示词</div>
             
             <div class="tab-container">
-                <div class="tab-btn active" id="tab-image" onclick="switchTab('image')">棣冩懖 娑撳﹣绱堕崶鎯у剼 (閺€顖涘瘮婢舵岸鈧?</div>
-                <div class="tab-btn" id="tab-text" onclick="switchTab('text')">閴佸稄绗?閺傚洤鐡ч悽鐔稿灇</div>
+                <div class="tab-btn active" id="tab-image" onclick="switchTab('image')">🖼️ 图像转 3D (支持批量)</div>
+                <div class="tab-btn" id="tab-text" onclick="switchTab('text')">📝 文本转 3D</div>
             </div>
 
             <div id="text-input-area" style="display: none;">
-                <input type="password" id="agnes-key-input" placeholder="Agnes API 鐎靛棝鎸?(閻ｆ瑧鈹栨担璺ㄦ暏娴ｆ粏鈧懓绂愰崝鈺咁杺鎼?" style="font-size: 12px; margin-bottom: 10px;">
-                <textarea id="text-prompt" placeholder="娴ｈ法鏁ら懟杈ㄦ瀮閹诲繗鍫幃銊﹀厒鐟曚胶娈?3D 濡€崇€烽悧鐟扮窙... (娓? A cute cyber cat, 3d style)"></textarea>
+                <input type="password" id="agnes-key-input" placeholder="Agnes API 密钥 (留空则使用环境变量默认密钥)" style="font-size: 12px; margin-bottom: 10px;">
+                <textarea id="text-prompt" placeholder="请输入用来生成 3D 模型的描述提示词... (例如: A cute cyber cat, 3d style)"></textarea>
             </div>
 
             <div id="image-upload-area">
                 <label for="file-input" class="upload-label" id="upload-lbl">
                     <span style="font-size: 24px; display: block; margin-bottom: 5px;">+</span>
-                    閻愮懓鍤幋鏍ㄥ珛閹锋垝绗傛导鐘叉禈閻?(閺€顖涘瘮閹靛綊鍣?
+                    点击或拖拽上传图像文件 (支持多图批量处理)
                 </label>
                 <input type="file" id="file-input" accept="image/*" multiple>
             </div>
 
             <div id="preview-container">
-                <div class="batch-badge" id="batch-badge">閹靛綊鍣洪梼鐔峰灙: 0 瀵?/div>
-                <button id="clear-img-btn" title="缁夊娅庨崶鍓у">閴?/button>
+                <div class="batch-badge" id="batch-badge">批量队列: 0 张</div>
+                <button id="clear-img-btn" title="清除图片">X</button>
                 <img id="image-preview" src="">
             </div>
             
             <div id="ai-tools-hint" class="ai-tools-links" style="margin-top: 12px; display: none;">
-                <div style="font-size: 11px; color: #a4b0be; margin-bottom: 6px;">棣冩寱 濞屸€虫禈閿涚喓鏁ゆ潻娆庣昂瀹搞儱鍙块悽鐔稿灇閻ц棄绨抽崢鐔烘暰閿?/div>
-                <a href="https://www.doubao.com/" target="_blank">鐎涙濡挒鍡楀瘶</a>
-                <a href="https://hunyuan.tencent.com/" target="_blank">閼垫崘顔嗗ǎ宄板帗</a>
+                <div style="font-size: 11px; color: #a4b0be; margin-bottom: 6px;">💡 提示：如果缺少原画，可以先使用以下工具生成：</div>
+                <a href="https://www.doubao.com/" target="_blank">豆包 AI</a>
+                <a href="https://hunyuan.tencent.com/" target="_blank">腾讯混元</a>
             </div>
         </div>
 
         <div class="step-card">
-            <div class="step-title"><span>2閿斿繆鍎?/span> 濞撳弶鐓嬫稉搴☆嚤閸戞椽鍘ょ純?/div>
+            <div class="step-title"><span>2.</span> 选择推理引擎</div>
             
             <div class="engine-card active" id="engine-local_fast" onclick="selectEngine('local_fast')">
-                <div class="engine-title">棣冩暉 閺堫剙婀?LRM 鐟欏棜顫庡鏇熸惛</div>
-                <div class="engine-desc">濞戝牐鈧婀伴張铏圭暬閸旀冻绱? 閹存劖婀伴敍浣稿敶缂?LOD 闂冩彃绌垮┃鍐х瑢妤傛ɑ绔婚悧鈺冩倞閻戞鍓婚妴?/div>
+                <div class="engine-title">⚡ 本地极速 LRM 推理引擎</div>
+                <div class="engine-desc">完全依赖本地显卡算力，支持物理材质烘焙与 LOD 自动减面。</div>
                 <div class="slider-container" id="res-controller" style="display: block;">
-                    <div class="slider-header"><span>缂冩垶鐗搁弸渚€妾虹憴锝嗙€芥惔?/span><span id="res-val" style="color:#00b894;">閺嶅洤鍣?(320)</span></div>
+                    <div class="slider-header"><span>生成网格分辨率设置</span><span id="res-val" style="color:#00b894;">默认 (320)</span></div>
                     <input type="range" id="res-slider" min="256" max="512" step="64" value="320">
                 </div>
             </div>
 
             <div class="engine-card" id="engine-cloud" onclick="selectEngine('cloud')">
-                <div class="engine-title">閳戒緤绗?閸熷棔绗熸禍鎴狀伂 API</div>
-                <div class="engine-desc">闁插洨鏁?Tripo 閺堝秴濮熼崳銊吀缁犳绱濋悽鐔稿灇鐢?AAA 缁?PBR 鐠愭潙娴橀惃鍕侀崹瀣ㄢ偓?/div>
+                <div class="engine-title">☁️ Tripo 云端生成 API</div>
+                <div class="engine-desc">调用 Tripo 官方接口，生成支持 AAA 级游戏生产的 PBR 精细网格模型。</div>
                 <div id="tripo-key-container" style="display: none; margin-top: 10px;">
-                    <input type="password" id="api-key-input" placeholder="鏉堟挸鍙?Tripo tsk_ 鐎靛棝鎸? style="font-size: 12px;">
+                    <input type="password" id="api-key-input" placeholder="输入 Tripo tsk_ 密钥" style="font-size: 12px;">
                 </div>
             </div>
             
             <div style="margin-top: 10px;">
-                <label style="font-size: 12px; color: #b2bec3; margin-bottom: 5px; display:block;">棣冩憹 鐎电厧鍤弽鐓庣础閸嬪繐銈介敍?/label>
+                <label style="font-size: 12px; color: #b2bec3; margin-bottom: 5px; display:block;">📦 选择导出模型格式：</label>
                 <select id="export-format">
-                    <option value="glb">.GLB (闁氨鏁ら弽鍥у櫙 / 缂冩垿銆夌粩顖滄纯閹恒儱褰查悽?</option>
-                    <option value="obj">.OBJ 閺夋劘宸濋崠?(濞撳憡鍨欏鏇熸惛 / 閼奉亜濮╅幍鎾冲瘶娑撶IP)</option>
+                    <option value="glb">.GLB (标准模型 / 适用于网页及通用渲染)</option>
+                    <option value="obj">.OBJ 材质包 (ZIP打包 / 适用于传统 3D 引擎)</option>
                 </select>
             </div>
         </div>
 
-        <button id="generate-btn" class="primary-btn">閳?閸氼垰濮╅悽鐔稿灇鐠侊紕鐣?/button>
+        <button id="generate-btn" class="primary-btn">🚀 启动生成计算</button>
         
         <div id="progress-container">
             <div id="batch-status">1 / 5</div>
             <div id="progress-bar"></div>
-            <div id="progress-text">濮濓絽婀崚鍡涘帳缁犳濮?..</div>
+            <div id="progress-text">正在准备生成环境...</div>
         </div>
 
         <div id="action-area" style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px;">
-            <button id="export-btn" class="export-btn" disabled>鐚浄绗?鐎电厧鍤?3D 鐠у嫪楠?/button>
+            <button id="export-btn" class="export-btn" disabled>📥 导出 3D 模型资源</button>
             
             <div id="batch-export-links" style="display: none; flex-direction: column; gap: 5px; background: rgba(0,0,0,0.2); padding: 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
                 </div>
             
             <div id="rating-box">
                 <div id="rating-buttons">
-                    <p style="margin: 0 0 10px 0; font-size: 12px; color: #ffeaa7; font-weight:600;">鐏忓棙顒濆Ο鈥崇€烽弨璺虹秿閼疯櫕鍋嶉惃鍕拱閸︽媽绻橀崠鏍ㄦ殶閹诡喖绨遍敍?/p>
-                    <button class="rating-btn" id="btn-good" onclick="submitRating(1)">棣冩啢 鐎瑰瞼绶?/button>
-                    <button class="rating-btn" id="btn-bad" onclick="submitRating(-1)">棣冩啣 瀹曗晙绨?/button>
+                    <p style="margin: 0 0 10px 0; font-size: 12px; color: #ffeaa7; font-weight:600;">感谢您的使用！请对本次生成的模型质量进行评价：</p>
+                    <button class="rating-btn" id="btn-good" onclick="submitRating(1)">👍 完美</button>
+                    <button class="rating-btn" id="btn-bad" onclick="submitRating(-1)">👎 较差</button>
                 </div>
                 <div id="rating-success" style="display: none;">
-                    <p style="margin: 0; color:#00b894; font-weight:bold; font-size:13px;">閴?RLHF 閺佺増宓佸鍙夌湽閸忋儲婀伴崷浼搭棧鏉烆噯绱?/p>
+                    <p style="margin: 0; color:#00b894; font-weight:bold; font-size:13px;">✅ 评价已记录，数据将用于本地 RLHF 微调优化！</p>
                 </div>
             </div>
 
-            <button id="donate-btn" class="donate-trigger">閳?鐟欏绶辨總鐣屾暏閿涚喕绂愮挧蹇旀暜閹镐椒缍旈懓鍜冪磼</button>
+            <button id="donate-btn" class="donate-trigger">☕ 支持作者继续维护开源项目</button>
             
             <div id="donate-box">
-                <p style="font-size: 12px; color: #dfe6e9; margin: 0 0 15px 0; font-weight:600; line-height: 1.5;">瀵偓濠ф劕鍨辨担婊€绗夐弰鎿勭礉婵″倹鐏夐幃銊ф暏鐎瑰啳绂嬮崚棰佺啊闁芥唻绱?br>濞嗐垼绻嬫稉杞扮稊閼板懍鎷遍弶顖氭寘閸熲槄绱掗墏銈忕瑣</p>
+                <p style="font-size: 12px; color: #dfe6e9; margin: 0 0 15px 0; font-weight:600; line-height: 1.5;">开发此项目耗费了大量的心血，如果您觉得好用，<br>欢迎赞助一杯咖啡，感谢您的支持！</p>
                 <div style="display: flex; gap: 15px; justify-content: center; align-items: stretch;">
                     <div style="flex: 1; text-align: center; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 10px;">
                         <p style="font-size: 11px; margin: 0 0 8px 0; color: #00b894; font-weight: bold;">WeChat Pay</p>
-                        <img src="/static/wechat_pay.jpg" alt="瀵邦喕淇婇弨鑸殿儥閻? onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" style="width: 100%; border-radius: 6px; border: 1px solid #4a5459;">
-                        <div style="display:none; font-size: 10px; color:#636e72; padding: 20px 0;">娴ｆ粏鈧懎鐨婚張顏呮杹缂冾喗鏁瑰▎鍓х垳</div>
+                        <img src="/static/wechat_pay.jpg" alt="微信支付二维码" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" style="width: 100%; border-radius: 6px; border: 1px solid #4a5459;">
+                        <div style="display:none; font-size: 10px; color:#636e72; padding: 20px 0;">图片加载失败，请检查 static 目录</div>
                     </div>
                     <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 10px;">
-                        <p style="font-size: 11px; margin: 0 0 8px 0; color: #0984e3; font-weight: bold;">PayPal / 娣囷紕鏁ら崡?/p>
-                        <a href="PAYPAL_LINK_PLACEHOLDER" target="_blank" style="display: inline-block; background: #0070ba; color: white; padding: 8px 0; border-radius: 6px; text-decoration: none; font-weight: 700; font-size: 12px; width: 100%;">閸撳秴绶氱挧鐐剁セ</a>
+                        <p style="font-size: 11px; margin: 0 0 8px 0; color: #0984e3; font-weight: bold;">PayPal / 海外支付</p>
+                        <a href="PAYPAL_LINK_PLACEHOLDER" target="_blank" style="display: inline-block; background: #0070ba; color: white; padding: 8px 0; border-radius: 6px; text-decoration: none; font-weight: 700; font-size: 12px; width: 100%;">点击跳转支付</a>
                     </div>
                 </div>
             </div>
         </div>
     </div>
     
-    <div id="status">棣冩暩 WebGL 濞撳弶鐓嬬亸杈╁崕閿涘瞼鐡戝鍛瘹娴?/div>
+    <div id="status">🖥️ WebGL 引擎初始化成功，系统准备就绪</div>
 
     <script type="importmap">
         {
@@ -355,7 +354,7 @@ HTML_TEMPLATE = """
 
         const resSlider = document.getElementById('res-slider');
         resSlider.addEventListener('input', (e) => {
-            document.getElementById('res-val').textContent = e.target.value == 256 ? "閺嬩線鈧?(256)" : (e.target.value >= 512 ? "閺嬩線妾?(512)" : `閺嶅洤鍣?(${e.target.value})`);
+            document.getElementById('res-val').textContent = e.target.value == 256 ? "较低 (256)" : (e.target.value >= 512 ? "超高 (512)" : `默认 (${e.target.value})`);
         });
 
         const fileInput = document.getElementById('file-input');
@@ -370,7 +369,7 @@ HTML_TEMPLATE = """
                     
                     if (selectedFiles.length > 1) {
                         document.getElementById('batch-badge').style.display = 'block';
-                        document.getElementById('batch-badge').textContent = `閹靛綊鍣洪梼鐔峰灙: ${selectedFiles.length} 瀵嚮;
+                        document.getElementById('batch-badge').textContent = `批量队列: ${selectedFiles.length} 张图片`;
                     } else {
                         document.getElementById('batch-badge').style.display = 'none';
                     }
@@ -399,9 +398,9 @@ HTML_TEMPLATE = """
             const textPrompt = document.getElementById('text-prompt').value.trim();
             const exportFormat = document.getElementById('export-format').value;
             
-            if (currentMode === 'cloud' && !apiKey.startsWith('tsk_')) return alert("Operation requires valid input")
-            if (inputMode === 'text' && (!textPrompt || (!agnesKey && !hasDefaultAgnes))) return alert("Operation requires valid input")
-            if (inputMode === 'image' && selectedFiles.length === 0) return alert("鐠囧嘲鍘涙稉濠佺炊閸欏倽鈧啫娴橀崓蹇ョ磼");
+            if (currentMode === 'cloud' && !apiKey.startsWith('tsk_')) return alert("Operation requires valid input");
+            if (inputMode === 'text' && (!textPrompt || (!agnesKey && !hasDefaultAgnes))) return alert("Operation requires valid input");
+            if (inputMode === 'image' && selectedFiles.length === 0) return alert("请先上传图片或输入提示词");
             
             if(apiKey) localStorage.setItem('tripo_key', apiKey);
             if(agnesKey) localStorage.setItem('agnes_key', agnesKey);
@@ -410,7 +409,6 @@ HTML_TEMPLATE = """
             document.getElementById('export-btn').disabled = true;
             document.getElementById('export-btn').style.display = 'block';
             
-            // 濞撳懐鎮婃稉濠佺鏉烆喚娈戦幍褰掑櫤缂佹挻鐏夐棃銏℃緲
             const linksContainer = document.getElementById('batch-export-links');
             linksContainer.style.display = 'none';
             linksContainer.innerHTML = '';
@@ -436,8 +434,8 @@ HTML_TEMPLATE = """
                 }
                 
                 document.getElementById('progress-bar').style.width = '0%';
-                document.getElementById('progress-text').textContent = '濮濓絽婀幓鎰唉娴犺濮熼懛宕囩暬閸旀稐鑵戣箛?..';
-                document.getElementById('status').textContent = `棣冩暉 瀵洘鎼哥拋锛勭暬娑?(娴犺濮?${i+1}/${totalTasks})...`;
+                document.getElementById('progress-text').textContent = '正在上传图片并准备生成环境...';
+                document.getElementById('status').textContent = `🔄 正在处理任务 (进度 ${i+1}/${totalTasks})...`;
 
                 const formData = new FormData();
                 formData.append('mode', currentMode);
@@ -467,7 +465,7 @@ HTML_TEMPLATE = """
                                 } else if (statusData.status === 'success') {
                                     clearInterval(pollInterval); 
                                     document.getElementById('progress-bar').style.width = '100%';
-                                    document.getElementById('progress-text').textContent = '閴?閹恒劍绱ㄦ稉搴＄紦濡€崇暚閹存劧绱?;
+                                    document.getElementById('progress-text').textContent = '✅ 成功！模型已生成完毕。';
                                     
                                     const assetInfo = {
                                         preview: statusData.result.preview_url,
@@ -481,7 +479,7 @@ HTML_TEMPLATE = """
                                 } else if (statusData.status === 'error') {
                                     clearInterval(pollInterval);
                                     document.getElementById('progress-bar').style.background = '#d63031';
-                                    document.getElementById('progress-text').textContent = `閴?${statusData.message}`;
+                                    document.getElementById('progress-text').textContent = `❌ ${statusData.message}`;
                                     reject(new Error(statusData.message));
                                 }
                             }, 1500); 
@@ -490,19 +488,18 @@ HTML_TEMPLATE = """
                         throw new Error(data.message);
                     }
                 } catch (err) {
-                    document.getElementById('status').textContent = `閴?鐠侊紕鐣绘稉顓熸焽娑擃厽顒? ${err.message}`;
+                    document.getElementById('status').textContent = `❌ 生成发生错误: ${err.message}`;
                     break; 
                 }
             } 
 
             document.getElementById('generate-btn').disabled = false;
             
-            // 棣冨皞 閺嶇绺惧〒鍙夌厠閿涙碍澹掗柌蹇曟晸閹存劕鐣В鏇炴倵閿涘本鐎铏圭翱缂囧海娈戦垾婊呮暰瀵ゅ﹪顣╃憴鍫氣偓婵嗗灙鐞?
             if (batchCompletedAssets.length > 1) {
-                document.getElementById('export-btn').style.display = 'none'; // 闂呮劘妫屾径褌绗呮潪鑺ュ瘻闁?
+                document.getElementById('export-btn').style.display = 'none'; 
                 
                 linksContainer.style.display = 'flex';
-                linksContainer.innerHTML = '<p style="margin:0 0 6px 0; font-size:12px; color:#00b894; font-weight:bold;">棣冩憹 閹靛綊鍣洪悽鐔稿灇缂佹挻鐏?(閻愮懓鍤０鍕潔)閿?/p>';
+                linksContainer.innerHTML = '<p style="margin:0 0 6px 0; font-size:12px; color:#00b894; font-weight:bold;">📦 批量生成列表 (点击预览):</p>';
                 
                 batchCompletedAssets.forEach((asset, index) => {
                     const itemDiv = document.createElement('div');
@@ -515,27 +512,23 @@ HTML_TEMPLATE = """
                     const btnGroup = document.createElement('div');
                     btnGroup.style.cssText = 'display:flex; gap:6px;';
                     
-                    // 閴?妫板嫯顫嶉幐澶愭尦
                     const previewBtn = document.createElement('button');
-                    previewBtn.innerHTML = '棣冩啑閿?妫板嫯顫?;
+                    previewBtn.innerHTML = '👁️ 预览模型';
                     previewBtn.style.cssText = 'background:rgba(9, 132, 227, 0.2); color:#0984e3; border:1px solid #0984e3; padding:4px 8px; border-radius:6px; cursor:pointer; font-size:11px; font-weight:bold; transition:all 0.2s;';
                     previewBtn.onmouseover = () => { previewBtn.style.background = '#0984e3'; previewBtn.style.color = 'white'; };
                     previewBtn.onmouseout = () => { previewBtn.style.background = 'rgba(9, 132, 227, 0.2)'; previewBtn.style.color = '#0984e3'; };
                     previewBtn.onclick = () => {
-                        // 瀵搫鍩楃拫鍐暏 loadModel閿涘苯鑻熺亸?isBatch 鐠佸彞璐?false 娴犮儱鍘戠拋绋垮礋閻欘兛绗呮潪?
                         loadModel(asset.preview, asset.export, false);
-                        // 妤傛ü瀵掕ぐ鎾冲闁鑵戦惃鍕灙鐞涖劑銆?
                         Array.from(linksContainer.children).forEach(child => { if(child.tagName === 'DIV') child.style.borderColor = '#4a5459'; });
                         itemDiv.style.borderColor = '#00b894';
                     };
                     
-                    // 閴?娑撳娴囬幐澶愭尦
                     const downloadLink = document.createElement('a');
                     downloadLink.href = asset.export;
                     const format = document.getElementById('export-format').value;
                     const ext = format === 'obj' ? 'zip' : 'glb';
                     downloadLink.download = `Super3D_${index+1}_${asset.filename}.${ext}`;
-                    downloadLink.innerHTML = '鐚浄绗?娑撳娴?;
+                    downloadLink.innerHTML = '📥 下载模型';
                     downloadLink.style.cssText = 'background:#00b894; color:white; border:none; padding:4px 8px; border-radius:6px; cursor:pointer; font-size:11px; text-decoration:none; font-weight:bold; display:inline-block; transition:all 0.2s;';
                     downloadLink.onmouseover = () => { downloadLink.style.background = '#00cec9'; };
                     downloadLink.onmouseout = () => { downloadLink.style.background = '#00b894'; };
@@ -583,7 +576,7 @@ HTML_TEMPLATE = """
             if (!isBatch) {
                 document.getElementById('export-btn').disabled = false;
             }
-            document.getElementById('status').textContent = '棣冩暩 濮濓絽婀崥鎴濇簚閺咁垱鏁為崗銉ュ殤娴ｆ洑缍?..';
+            document.getElementById('status').textContent = '🔄 正在加载并渲染三维模型文件...';
             
             if (currentModel) {
                 scene.remove(currentModel);
@@ -619,16 +612,15 @@ HTML_TEMPLATE = """
                 
                 scene.add(currentModel);
                 
-                document.getElementById('status').textContent = isBatch ? '閳?鐠у嫪楠囧▔銊ュ弳鐎瑰本鐦敍宀€鐡戝鍛瑓娑撯偓娑擃亙鎹㈤崝?..' : '棣冨竴 鐠у嫪楠囬柌宥嗙€亸杈╁崕閿涘本鏁幐?360鎺?妫板嫯顫嶉敍?;
+                document.getElementById('status').textContent = isBatch ? '🚀 渲染完成！可以拖拽鼠标查看细节...' : '🌟 模型已成功渲染，您可以进行360度预览！';
                 
-                // 閸楁洑閲滄禒璇插鐠烘垵鐣幍宥嗘▔缁€鐑樺ⅵ閸?
                 if (!isBatch) {
                     document.getElementById('rating-box').style.display = 'block';
                 }
                 
             }, undefined, function (error) {
                 console.error(error);
-                document.getElementById('status').textContent = '閴?Web Worker 閺勬儳鐡ㄥ┃銏犲毉閵?;
+                document.getElementById('status').textContent = '❌ Web Worker 渲染引擎发生错误！';
             });
         }
         
@@ -663,7 +655,7 @@ HTML_CONTENT = HTML_TEMPLATE.replace(
 
 class AdvancedClientPipeline:
     def __init__(self):
-        logger.info("棣冩畬 妞嬬偠鐤嗘潻娑樺閻楀牆寮婚幙搴㈢仸閺嬪嫬姘ㄧ紒顏庣磼")
+        logger.info("🔧 正在初始化核心图像处理引擎")
         self.rembg_session = new_session("isnet-general-use")
         self.tripo_local_model = None 
 
@@ -697,7 +689,7 @@ class AdvancedClientPipeline:
                 headers = {"Authorization": f"Bearer {agnes_key}", "Content-Type": "application/json"}
                 payload = {"model": "agnes-image-2.1-flash", "prompt": prompt + ", 3d asset, pure white background, high detail", "n": 1, "size": "1024x1024"}
                 res = requests.post("https://apihub.agnes-ai.com/v1/images/generations", headers=headers, json=payload, timeout=40, verify=False)
-                if res.status_code != 200: raise Exception(f"Agnes 閻㈢喐鍨氭径杈Е: {res.text}")
+                if res.status_code != 200: raise Exception(f"Agnes 图像生成失败: {res.text}")
                 img_url = res.json()['data'][0]['url']
                 img_data = requests.get(img_url, verify=False).content
                 return Image.open(io.BytesIO(img_data)).convert("RGBA"), img_url
@@ -741,7 +733,7 @@ class AdvancedClientPipeline:
                     elif status in ["failed", "cancelled"]: raise Exception("Operation failed - check logs for details")
                     else:
                         server_pct = status_res.get("data", {}).get("progress", 0)
-                        log_prog(55 + int(server_pct * 0.3), f"閳戒緤绗?閺堝秴濮熼崳銊﹀腹濠曟柧鑵?.. 瀹告彃鐣幋?{server_pct}%")
+                        log_prog(55 + int(server_pct * 0.3), f"☁️ Tripo 云端生成中... 当前进度: {server_pct}%")
                     time.sleep(3)
             tripo_id = await asyncio.to_thread(call_cloud)
             shutil.copy(os.path.join(task_dir, "mesh_high_res.glb"), preview_glb_path)
@@ -759,13 +751,13 @@ class AdvancedClientPipeline:
                 final_export_url = f"/files/{task_id}/cloud_obj_pack.zip"
             
         elif mode == "local_fast":
-            log_prog(45, f"棣冩暉 濮濓絽婀拫鍐暏閺堫剙婀?Ultra 婢跺嫮鎮婇崳?.. (閻╊喗鐖ｉ棃銏℃殶:{resolution})")
+            log_prog(45, f"⚙️ 正在调用本地 TripoSR 引擎推理... (生成分辨率:{resolution})")
                 
             def call_local_fast():
                 import torch
                 if self.tripo_local_model is None:
                     from tsr.system import TSR
-                    self.tripo_local_model = TSR.from_pretrained("stabilityai/TripoSR", config_name="config.yaml", weight_name="model.ckpt")
+                    self.tripo_local_model = TSR.from_pretrained("stabilityai/TripoSR", config_config="config.yaml", weight_name="model.ckpt")
                     self.tripo_local_model.to("cuda" if torch.cuda.is_available() else "cpu")
                 
                 log_prog(60, "Processing")
@@ -820,7 +812,7 @@ class AdvancedClientPipeline:
                             final_export_url = f"/files/{task_id}/model_obj_pack.zip"
                             
                     except Exception as e:
-                        logger.warning(f"缁惧湱鎮婇悜妯煎壔閹存牗鐗稿蹇擃嚤閸戝搫銇戠拹? {e}")
+                        logger.warning(f"材质烘焙出现错误，尝试回退到默认生成: {e}")
                         rotated_mesh = mesh.copy()
                         rotated_mesh.apply_transform(rot_mat)
                         rotated_mesh.export(os.path.join(task_dir, "mesh_high_res.glb"))
@@ -884,7 +876,7 @@ async def generate_combined(
     task_dir = os.path.join(OUTPUT_DIR, task_id)
     os.makedirs(task_dir, exist_ok=True)
     
-    task_store[task_id] = {"status": "running", "progress": 0, "message": "瀹稿弶鍨氶崝鐔风紦缁斿鐣婚崝娑滅箾閹?.."}
+    task_store[task_id] = {"status": "running", "progress": 0, "message": "正在排队等待服务器执行..."}
     file_bytes = await file.read() if file else None
 
     async def run_pipeline_bg():
@@ -918,16 +910,9 @@ os.makedirs("static", exist_ok=True)
 app.mount("/static", StaticFiles(directory="static"), name="static") 
 
 if __name__ == "__main__":
-    # 浠庣幆澧冨彉閲忚鍙栦富鏈哄拰绔彛閰嶇疆锛堥粯璁?0.0.0.0:8888 浠ヤ究灞€鍩熺綉/鎵嬫満璁块棶锛?
+    # 从环境变量读取主机和端口配置 (默认 0.0.0.0:8888 以便局域网/手机访问)
     HOST = os.environ.get("SUPER3D_HOST", "0.0.0.0")
     PORT = int(os.environ.get("SUPER3D_PORT", "8888"))
-    logger.info(f"  鍚姩鏈嶅姟: http://127.0.0.1:{PORT}")
-    logger.info(f"  灞€鍩熺綉璁块棶: http://浣犵殑IP:{PORT}")
+    logger.info(f"  启动服务: http://127.0.0.1:{PORT}")
+    logger.info(f"  局域网访问: http://你的IP:{PORT}")
     uvicorn.run("main:app", host=HOST, port=PORT, reload=False)
-
-
-
-
-
-
-
